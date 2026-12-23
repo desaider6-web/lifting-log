@@ -52,7 +52,6 @@ select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px
 .wk{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}.wk button{padding:4px}.wk [aria-pressed=true]{background:var(--blue);color:#fff}
 .li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);padding-block:4px}
 dialog{border:0;border-radius:14px;padding:20px;width:min(520px,calc(100vw - 24px));max-height:85vh;background:var(--bg);color:var(--ink);overflow:auto}dialog::backdrop{background:#000a}dialog .opt{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;margin-top:6px}dialog .opt .soft{font-weight:400}
-label.ck{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:8px}label.ck input{width:22px;height:22px;accent-color:var(--blue)}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--btn);color:var(--btnink);border-radius:10px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 32px);min-height:48px}#toast[hidden]{display:none}#toast button{background:none;text-decoration:underline}
 </style>
 <div id="note" role="status"></div>
@@ -310,14 +309,13 @@ addEventListener('resize',graph);
 /* exercise picker */
 const opts=g=>[...G[g]||[],...(plan.custom?.[g]||[])];
 function openSwap(i){$('dlg').className='';swapAt=i;addAt=null;const e=draft.ex[i],o=[...new Set([...(e.was?[e.was]:[]),...opts(e.g)])].filter(n=>n!==e.name);
- $('dlg').innerHTML=`<div class="row"><h2 class="grow">Swap ${esc(e.name)}</h2><button data-a="close">Close</button></div><p class="soft" style="margin-top:6px">${esc(e.g)} variations</p>${o.map(n=>`<button class="opt" data-a="choose" data-n="${esc(n)}" data-g="${esc(e.g)}">${pic(n)}<span class="grow">${esc(n)}</span><span class="soft">${n===e.was?'original':esc(lastTxt(n).split(', ')[0])}</span></button>`).join('')}
- <div class="row" style="margin-top:14px;flex-wrap:nowrap"><input type="text" id="own" placeholder="Something else" aria-label="Your own exercise"><button class="go" data-a="own" data-g="${esc(e.g)}">Use</button></div>${plan.workouts.some(w=>w.name===draft.name)&&!draft.id?'<label class="ck"><input type="checkbox" id="keep">Use this in my plan from now on</label>':''}`;$('dlg').showModal()}
+ $('dlg').innerHTML=`<div class="row"><h2 class="grow">Swap ${esc(e.name)}</h2><button data-a="close">Close</button></div><p class="soft" style="margin-top:6px">Only for this workout. Your plan stays the same.</p>${o.map(n=>`<button class="opt" data-a="choose" data-n="${esc(n)}" data-g="${esc(e.g)}">${pic(n)}<span class="grow">${esc(n)}</span><span class="soft">${n===e.was?'original':esc(lastTxt(n).split(', ')[0])}</span></button>`).join('')}
+ <div class="row" style="margin-top:14px;flex-wrap:nowrap"><input type="text" id="own" placeholder="Something else" aria-label="Your own exercise"><button class="go" data-a="own" data-g="${esc(e.g)}">Use</button></div>`;$('dlg').showModal()}
 function openAdd(v){$('dlg').className='';addAt=v;swapAt=null;$('dlg').innerHTML=`<div class="row"><h2 class="grow">Add exercise</h2><button data-a="close">Close</button></div><input type="text" id="find" placeholder="Search" aria-label="Search exercises" style="margin-top:12px"><div id="found"></div><div class="row" style="margin-top:16px"><select id="og" aria-label="Type of exercise" style="min-height:44px;background:var(--fill);border:0;border-radius:8px;padding:8px">${Object.keys(G).map(g=>`<option>${g}</option>`).join('')}</select><input type="text" id="own" placeholder="Your own exercise" aria-label="Your own exercise" class="grow"><button class="go" data-a="own">Add</button></div>`;list('');$('dlg').showModal()}
 function list(q){q=q.toLowerCase();$('found').innerHTML=Object.keys(G).map(g=>{const o=opts(g).filter(n=>(n+g).toLowerCase().includes(q));return o.length?`<p class="soft" style="margin-top:14px">${g}</p>${o.map(n=>`<button class="opt" data-a="choose" data-n="${esc(n)}" data-g="${g}">${pic(n)}<span class="grow">${esc(n)}</span></button>`).join('')}`:''}).join('')||'<p style="margin-top:14px">No match. Add your own below.</p>'}
 function choose(n,g){
- if(swapAt!==null){const e=draft.ex[swapAt],keep=$('keep')?.checked,old=e.name,was=e.was||e.name,done=e.sets.filter(s=>s.d);const nu=mk({name:n,g,n:Math.max(1,work(e.sets).length-work(done).length)});if(was!==n)nu.was=was;
+ if(swapAt!==null){const e=draft.ex[swapAt],was=e.was||e.name,done=e.sets.filter(s=>s.d);const nu=mk({name:n,g,n:Math.max(1,work(e.sets).length-work(done).length)});if(was!==n)nu.was=was;
   if(done.length){e.sets=done;draft.ex.splice(swapAt+1,0,nu)}else draft.ex[swapAt]=nu;
-  if(keep){const w=plan.workouts.find(w=>w.name===draft.name),p=w?.ex.find(x=>x.name===was||x.name===old);if(p){p.name=n;p.g=g;savePlan()}}
   saveDraft()}
  else if(addAt==='draft'){draft.ex.push(mk({name:n,g,n:3}));saveDraft()}
  else{plan.workouts[addAt].ex.push({name:n,g,n:3});savePlan()}
