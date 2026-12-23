@@ -4,7 +4,7 @@ A gym log that installs on your phone: https://desaider6-web.github.io/lifting-l
 
 - `index.html`: the whole app (plain HTML, CSS and JavaScript, no build step)
 - `sw.js`: makes it work offline and pick up new versions
-- `manifest.webmanifest`, `icon-*.png`, `fonts/`: name, icons and fonts
+- `manifest*.webmanifest`, `icon-*.png`, `icons/`, `fonts/`: name, home screen icons (one set per color) and fonts
 
 GitHub Pages serves the `main` branch, so a push to `main` updates the app.
 
