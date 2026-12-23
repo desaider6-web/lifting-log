@@ -157,7 +157,7 @@ async function backup(){keepDraft();const f=new File([JSON.stringify({app:'lifti
 const okSession=v=>/^\d{4}-\d\d-\d\d$/.test(v?.date)&&Array.isArray(v.ex)&&v.ex.every(e=>typeof e?.name==='string'&&Array.isArray(e.sets)&&e.sets.every(s=>isFinite(s?.w)&&isFinite(s?.r)));
 const okPlan=v=>Array.isArray(v?.workouts)&&v.workouts.every(w=>typeof w?.name==='string'&&Array.isArray(w.ex)&&w.ex.every(e=>typeof e?.name==='string'&&Number.isInteger(e.n)&&(!e.s||Array.isArray(e.s)&&e.s.every(x=>isFinite(x?.w)&&isFinite(x?.r)))))&&Array.isArray(v.days)&&v.days.length>0&&v.days.every(x=>typeof x?.from==='string'&&Array.isArray(x.d));
 function writeDocs(o){for(const id in o)o[id]===null?localStorage.removeItem(DOC+id):localStorage.setItem(DOC+id,JSON.stringify(o[id]));load();render()}
-async function restore(file){let b;try{b=JSON.parse(await file.text())}catch{}
+async function restore(text){let b;try{b=JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1))}catch{}
  if(b?.app!=='lifting-log'||!b.docs&&!b.add)return say("That isn't a lifting log backup.");
  if(!col)return fail();
  const old=readDocs(),nu={};let n=0;for(const id in b.docs){const v=b.docs[id];if(id==='plan'){if(okPlan(v))nu.plan=v}else if(id==='look'){if(typeof v?.bg==='string')nu.look={bg:v.bg}}else if(id==='sick'){if(Array.isArray(v?.d))nu.sick={d:[...new Set([...sick,...v.d.map(String)])]}}else if(id!=='draft'&&okSession(v)){nu[id]=v;n++}}
@@ -355,7 +355,7 @@ const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)&
 
 const A={
 icons(){openIcon();$('dlg').scrollTop=0},icon(b){const y=$('dlg').scrollTop;setIcon(b.dataset.v);openIcon();$('dlg').scrollTop=y;$('ic-'+icon).focus({preventScroll:true})},async iconlink(){const b=document.querySelector('[data-a=iconlink]');try{await navigator.clipboard.writeText(iconLink());b.textContent='Copied'}catch{b.textContent='Copy it below'}},
-backup(){backup()},restore(){$('file').click()},
+backup(){backup()},restore(){$('dlg').className='';$('dlg').innerHTML=`<div class="row"><h2 class="grow">Load backup</h2><button data-a="close">Close</button></div><p style="margin-top:14px"><button data-a="pick">Choose a file</button></p><p style="margin:16px 0 6px"><label for="paste">Or paste the text here</label></p><textarea id="paste" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><button class="go" data-a="paste" style="width:100%;margin-top:10px">Load pasted text</button>`;$('dlg').showModal()},pick(){$('file').click()},paste(){const v=$('paste').value;if(!v.trim())return $('paste').focus();$('dlg').close();restore(v)},
 sick(){const i=sick.indexOf(sel);i<0?sick.push(sel):sick.splice(i,1);put('sick',{d:sick}).catch(fail);render()},pm(b){pM=+b.dataset.v;render()},
 flame(){const k=streak();say(k?`${k} lifting day${k===1?'':'s'} without skipping a planned one. Rest days and sick days don't break it.`:'No streak yet. Log a workout to start one.')},paint:openPaint,color(b){look(b.dataset.v);if($('own-c'))$('own-c').value=bg||'#ffffff';marks();keepLook()},
 tab:b=>{home=false;go(b.dataset.v)},home:()=>{home=true;go('log')},rset:openRest,rgo(){wake();setEnd(Date.now()+rest().s*1000)},rstop:()=>setEnd(0),radj(b){wake();setEnd(Math.max(end,Date.now())+b.dataset.v*1000)},rlen:b=>setLen(+b.dataset.v),rown:()=>{const n=Math.round(num($('rmin').value)*60+num($('rsec').value));n?setLen(n):$('rmin').focus()},sum:b=>openSum(S.find(s=>s.id===b.dataset.v)),start:b=>begin(plan.workouts[b.dataset.i]),blank:()=>begin({name:'Workout',ex:[]}),back:b=>begin(plan.workouts[b.dataset.i],sel),
@@ -386,7 +386,7 @@ neww(){plan.workouts.push({name:'Workout '+(plan.workouts.length+1),ex:[]});save
 undo(){const u=undo;undo=null;$('toast').hidden=true;u?.()}};
 addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b)});
 addEventListener('input',e=>{const t=e.target,f=t.dataset.f;if(t.id==='own-c'){look(t.value);return marks()}if(t.id==='find')return list(t.value);if(f==='note'){draft.ex[t.dataset.i].note=t.value;return saveDraft()}if(f==='wnote'){draft.note=t.value;return saveDraft()}if(f==='w'||f==='r'){draft.ex[t.dataset.i].sets[t.dataset.j][f]=t.value;saveDraft();const g=$('sg'+t.dataset.i);if(g)g.innerHTML=sugg(+t.dataset.i)}});
-addEventListener('change',e=>{const t=e.target;if(t.id==='file'){const f=t.files[0];t.value='';return f&&restore(f)}if(t.id==='px'){pEx=t.value;return render()}if(t.id==='own-c'){look(t.value);marks();return keepLook()}if(t.dataset.f==='wn'){plan.workouts[t.dataset.i].name=t.value.trim().slice(0,40)||'Workout';savePlan()}});
+addEventListener('change',e=>{const t=e.target;if(t.id==='file'){const f=t.files[0];t.value='';$('dlg').close();return f&&f.text().then(restore)}if(t.id==='px'){pEx=t.value;return render()}if(t.id==='own-c'){look(t.value);marks();return keepLook()}if(t.dataset.f==='wn'){plan.workouts[t.dataset.i].name=t.value.trim().slice(0,40)||'Workout';savePlan()}});
 addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='own')e.target.parentNode.querySelector('[data-a=own]').click()});
 try{end=+localStorage.getItem(KEY+'end')||0}catch{}
 render();connect();
