@@ -1,4 +1,4 @@
-# Lifting log
+# Lifting Log
 
 A gym log that installs on your phone: https://desaider6-web.github.io/lifting-log/
 
