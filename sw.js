@@ -1,8 +1,8 @@
 // Keeps the app working offline. The newest version is used whenever the internet answers in time.
-const CACHE="lifting-log-1";
-const FILES=["./","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","fonts/barlow-400.woff2","fonts/barlow-500.woff2","fonts/barlow-600.woff2","fonts/barlow-condensed-600.woff2","fonts/barlow-condensed-700.woff2"];
+const CACHE="lifting-log-2";
+const FILES=["./","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","fonts/figtree.woff2","fonts/barlow-condensed-700.woff2"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)))});
-self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
+self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith("lifting-log-")&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{
   const u=e.request.url;
   if(e.request.method!=="GET"||!u.startsWith(self.registration.scope)||u.endsWith("?check"))return;
