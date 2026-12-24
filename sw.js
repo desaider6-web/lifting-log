@@ -23,3 +23,5 @@ self.addEventListener("fetch",e=>{
     return r&&r.ok?r:saved;
   })());
 });
+// Tapping "Rest is over" brings the app back
+self.addEventListener("notificationclick",e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(c=>{const w=c.find(w=>w.url.startsWith(self.registration.scope));return w?w.focus():self.clients.openWindow("./")}))});
