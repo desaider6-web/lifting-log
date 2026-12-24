@@ -1,8 +1,0 @@
-{
-  "name": "lifting-log-rest-alerts",
-  "main": "src/index.js",
-  "compatibility_date": "2025-06-01",
-  "workers_dev": true,
-  "durable_objects": { "bindings": [{ "name": "TIMERS", "class_name": "Timer" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Timer"] }]
-}
