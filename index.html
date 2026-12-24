@@ -277,11 +277,11 @@ const leftMin=()=>{const n=draft.ex.flatMap(e=>e.sets).filter(s=>!s.d).length;re
 /* rest-is-over notification */
 const canNote=()=>'Notification'in window&&!!navigator.serviceWorker,noteReg=()=>navigator.serviceWorker.getRegistration();
 function clearNote(){if(canNote()&&Notification.permission==='granted')noteReg().then(async g=>{for(const n of await g?.getNotifications({tag:'rest'})||[])n.close()}).catch(()=>{})}
-/* the same alert sent through the rest-alerts service, which also reaches a locked phone; off until PUSH has its address */
-const PUSH='';
+/* the same alert sent through the rest-alerts service, which also reaches a locked phone */
+const PUSH='https://lifting-log.desaider6.workers.dev';
 let psub=null,armed=0,asked=0;
 const nextUp=()=>{const e=draft?.ex.find(e=>e.sets.some(s=>!s.d));return e?'Next: '+e.name:'All sets done. Finish your workout.'};
-async function pushOn(){if(!PUSH||!canNote()||Notification.permission!=='granted')return;try{const g=await navigator.serviceWorker.ready;psub=await g.pushManager.getSubscription();if(!psub){const k=await(await fetch(PUSH+'/key')).text();psub=await g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k})}pushArm()}catch{}}
+async function pushOn(){if(!PUSH||!canNote()||Notification.permission!=='granted')return;try{const g=await navigator.serviceWorker.ready;psub=await g.pushManager.getSubscription();if(!psub){const r=await fetch(PUSH+'/key');if(!r.ok)throw 0;const k=await r.text();psub=await g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k})}pushArm()}catch{}}
 function pushArm(){if(!psub)return;const now=Date.now(),at=timed()&&end>now?end:0;armed=0;if(at)caches.open('lifting-rest').then(c=>c.put('./next',new Response(nextUp()))).catch(()=>{});else if(asked<now)return;asked=at;
  fetch(PUSH+'/rest',{method:'POST',keepalive:true,body:JSON.stringify({url:psub.endpoint,ms:at?at-now:0,n:now})}).then(r=>{if(r.ok&&at===end)armed=at}).catch(()=>{})}
 pushOn();
