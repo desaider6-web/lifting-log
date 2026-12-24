@@ -25,3 +25,9 @@ self.addEventListener("fetch",e=>{
 });
 // Tapping "Rest is over" brings the app back
 self.addEventListener("notificationclick",e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(c=>{const w=c.find(w=>w.url.startsWith(self.registration.scope));return w?w.focus():self.clients.openWindow("./")}))});
+// Sent by the rest-alerts service when rest ends. The words were saved on this phone when the rest began.
+self.addEventListener("push",e=>e.waitUntil((async()=>{
+  let body="Time for your next set.";
+  try{const r=await (await caches.open("lifting-rest")).match("./next");if(r)body=await r.text()}catch{}
+  await self.registration.showNotification("Rest is over",{body,tag:"rest",renotify:true,icon:"icon-192.png",vibrate:[200,100,200]});
+})()));
