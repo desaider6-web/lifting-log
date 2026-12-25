@@ -25,9 +25,19 @@ self.addEventListener("fetch",e=>{
 });
 // Tapping "Rest is over" brings the app back
 self.addEventListener("notificationclick",e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(c=>{const w=c.find(w=>w.url.startsWith(self.registration.scope));return w?w.focus():self.clients.openWindow("./")}))});
-// Sent by the rest-alerts service when rest ends. The words were saved on this phone when the rest began.
+// Sent by the rest-alerts service. The words were saved on this phone when the timer began: show each one that is due.
 self.addEventListener("push",e=>e.waitUntil((async()=>{
-  let body="Time for your next set.";
-  try{const r=await (await caches.open("lifting-rest")).match("./next");if(r)body=await r.text()}catch{}
-  await self.registration.showNotification("Rest is over",{body,tag:"rest",renotify:true,icon:"icon-192.png",vibrate:[200,100,200]});
+  const due=[];
+  try{
+    const c=await caches.open("lifting-rest");
+    for(const k of ["rest","long","test"]){
+      const r=await c.match("./"+k);if(!r)continue;
+      const x=await r.json();
+      if(x.at>Date.now()+2500)continue;
+      if(x.at>Date.now()-120000)due.push({...x,k});
+      await c.delete("./"+k);
+    }
+  }catch{}
+  if(!due.length)due.push({k:"rest",title:"Rest is over",body:"Time for your next set."});
+  await Promise.all(due.map(x=>self.registration.showNotification(x.title,{body:x.body,tag:x.k,renotify:true,icon:"icon-192.png",vibrate:[200,100,200]})));
 })()));
